@@ -15,4 +15,4 @@ The private academic journal records Phase 0.3 finding S1 for suggestion handlin
 
 This repository contains the independent demonstration and synthetic test data. Reference APKs, extracted resources, decoded sources, device exports and the private evidence archive are excluded. No finding establishes Zomato's actual database, queue software, scoring formula or rider algorithm.
 
-[Read the implementation walkthrough](Architecture.md) · [Compare simulated results](../phase137/Study.md)
+[Read the implementation walkthrough](Architecture.md) · [Compare simulated results](../benchmarks/Study.md)

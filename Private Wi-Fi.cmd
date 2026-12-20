@@ -2,5 +2,5 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 set "runtime=python"
-"%runtime%" -E phase76/start.py --lan
+"%runtime%" -E -m tools.start --lan
 pause

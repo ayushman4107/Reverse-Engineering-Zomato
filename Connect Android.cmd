@@ -2,5 +2,5 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 set "runtime=python"
-"%runtime%" -E phase76/phones.py
+"%runtime%" -E -m tools.phones
 pause

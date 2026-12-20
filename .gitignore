@@ -13,10 +13,12 @@ __pycache__/
 *.log
 *.zip
 *.apk
-!Android-demo/Tiffin-*.apk
+!android/apks/Tiffin-*.apk
 tools02/
 node_modules/
 rendered/
 .local/
 db.txt
 invitations
+
+account-shop/

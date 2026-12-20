@@ -10,25 +10,25 @@ Follow one order from checkout through the kitchen to a rider. Three role-specif
   <img src="docs/images/tracking.png" height="370" alt="Customer tracking view">
 </p>
 
-[System design](docs/Architecture.md) · [Study evidence](docs/Evidence.md) · [Word report](docs/Tiffin-Lane.docx) · [Benchmarks](phase137/Study.md) · [Test walkthrough](docs/Testing.md)
+[System design](docs/Architecture.md) · [Study evidence](docs/Evidence.md) · [Word report](docs/Tiffin-Lane.docx) · [Benchmarks](benchmarks/Study.md) · [Test walkthrough](docs/Testing.md)
 
 ### Start on Windows
 
 Install Python 3.12 and Docker Desktop in Linux container mode. Run **Start Shared.cmd** or use the following from the project root.
 
 ```powershell
-python phase76/start.py
+python -m tools.start
 ```
 
 | App | Browser on the host | Android 8+ demo |
 | --- | --- | --- |
-| Customer | [8711](http://127.0.0.1:8711/) | [Customer APK](Android-demo/Tiffin-Customer.apk) |
-| Restaurant | [8712](http://127.0.0.1:8712/) | [Kitchen APK](Android-demo/Tiffin-Kitchen.apk) |
-| Partner | [8713](http://127.0.0.1:8713/) | [Rider APK](Android-demo/Tiffin-Rider.apk) |
+| Customer | [8711](http://127.0.0.1:8711/) | [Customer APK](android/apks/Tiffin-Customer.apk) |
+| Restaurant | [8712](http://127.0.0.1:8712/) | [Kitchen APK](android/apks/Tiffin-Kitchen.apk) |
+| Partner | [8713](http://127.0.0.1:8713/) | [Rider APK](android/apks/Tiffin-Rider.apk) |
 
 Use **Staff Codes.cmd** locally for the first staff registrations. Use invented details only. The signed APKs load their own role in a WebView and require the running shop and USB forwarding. Signing keys are temporary. Android can reject an update over a previous build signed by a different key.
 
-[Shared shop guide](Shared.md) · [USB setup](Android-Quickstart.md) · [Map attribution](phase86/Attribution.md)
+[Shared shop guide](docs/Shared.md) · [USB setup](android/Quickstart.md) · [Map attribution](apps/customer/map/Attribution.md)
 
 ### One ticket across three roles
 
@@ -49,16 +49,31 @@ Use **Staff Codes.cmd** locally for the first staff registrations. Use invented 
 | Ranking across 24 simulated restaurants | 30.69% top-three hit rate against 27.53% for repeats | The hybrid still struggled after sudden changes in preference |
 | Batch assignment | Optimal cost on 500 small test tables | Bad kitchen timing can still produce worse trips |
 
+### Repository layout
+
+| Directory | Responsibility |
+| --- | --- |
+| [apps](apps) | Customer, restaurant and rider interfaces, login and shared browser code |
+| [backend](backend) | Role checks, checkout, payments, orders, ranking, dispatch, tracking and events |
+| [database](database) | SQLite bootstrap migrations and PostgreSQL schema, triggers and rules |
+| [infrastructure](infrastructure) | Docker image, Compose services, isolated scaling lab and Nginx configuration |
+| [android](android) | Java client, signed APKs, build scripts and USB setup |
+| [tools](tools) | Local service and device launchers |
+| [tests](tests) | Unit, integration and browser exercises |
+| [benchmarks](benchmarks) | Repeatable simulations, results and interpretation |
+| [dashboard](dashboard) | Optional two-server demonstration |
+| [docs](docs) | Architecture, evidence, testing and public Word report |
+
 ### Source guide
 
-The numbered directories retain the original experiment references used in the study. Start with these entry points.
+The repository groups each role, backend domain and test suite by its responsibility.
 
 | Area | Source |
 | --- | --- |
-| Web apps and permissions | [Customer](phase66/customer.html), [restaurant](phase65/restaurant.html), [rider](phase65/rider.html), [access checks](phase70/accounts.py) |
-| Backend and data | [Service](phase75/service.py), [schema](phase78/commerce.sql), [transaction adapter](phase78/commerce.py), [events](phase90/relay.py) |
-| Decision engines | [Ranking](phase131/ranking.py), [matching](phase132/allocation.py), [arrival windows](phase133/arrival_window.py) |
-| Android | [Source](phase122/Lane.java), [SDK build](phase122/Build.md), [checksums](Android-demo/hashes.json) |
+| Web apps and permissions | [Customer](apps/customer/customer.html), [restaurant](apps/restaurant/restaurant.html), [rider](apps/rider/rider.html), [access checks](backend/auth/accounts.py) |
+| Backend and data | [Service](backend/service.py), [schema](database/postgres/commerce.sql), [transaction adapter](backend/storage/commerce.py), [events](backend/events/relay.py) |
+| Decision engines | [Ranking](backend/recommendations/ranking.py), [matching](backend/dispatch/allocation.py), [arrival windows](backend/tracking/arrival_window.py) |
+| Android | [Source](android/Lane.java), [SDK build](android/Build.md), [checksums](android/apks/hashes.json) |
 | Delivery | [Automated checks](.github/workflows/check.yml), [GitHub Releases](https://github.com/ayushman4107/Reverse-Engineering-Zomato/releases) |
 
-**Scope.** Payments, customers and benchmark outcomes are simulated. Physical Android testing remains pending. The reference application's APKs, decoded resources and private research material are excluded. The backend is an original design. Screenshots show fictional transactions. Map data is from [OpenStreetMap contributors](phase86/Attribution.md).
+**Scope.** Payments, customers and benchmark outcomes are simulated. Physical Android testing remains pending. The reference application's APKs, decoded resources and private research material are excluded. The backend is an original design. Screenshots show fictional transactions. Map data is from [OpenStreetMap contributors](apps/customer/map/Attribution.md).

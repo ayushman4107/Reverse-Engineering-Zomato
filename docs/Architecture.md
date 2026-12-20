@@ -16,7 +16,7 @@ flowchart LR
   Q --> S
 ```
 
-Start at [service.py](../phase75/service.py) and [compose.yaml](../phase75/compose.yaml). Local Docker volumes preserve the shop and account data. Use fictional identities. A device sees only its own port over USB. The backend checks role and ownership on requests.
+Start at [service.py](../backend/service.py) and [compose.yaml](../infrastructure/compose.yaml). Local Docker volumes preserve the shop and account data. Use fictional identities. A device sees only its own port over USB. The backend checks role and ownership on requests.
 
 ## 2. Request boundaries
 
@@ -33,7 +33,7 @@ flowchart TD
   Job --> Store
 ```
 
-[Accounts](../phase70/accounts.py) bind a request to an identity. [Portals](../phase65/portals.py) construct role-specific views. A cart revision protects an edit. A ticket revision protects a transition. A generation invalidates old rider actions even if the same partner returns.
+[Accounts](../backend/auth/accounts.py) bind a request to an identity. [Portals](../backend/api/portals.py) construct role-specific views. A cart revision protects an edit. A ticket revision protects a transition. A generation invalidates old rider actions even if the same partner returns.
 
 ## 3. Persistent relationships
 
@@ -52,7 +52,7 @@ erDiagram
   ORDERS ||--o| DELIVERY_LOG : completes
 ```
 
-This is a selected logical view. [Commerce schema](../phase78/commerce.sql), [preparation triggers](../phase98/prep.sql) and [completion log](../phase120/operations.sql) define the physical model. A sale can exist before successful capture. A receipt records the purchased options and price even if the menu changes later.
+This is a selected logical view. [Commerce schema](../database/postgres/commerce.sql), [preparation triggers](../database/postgres/prep.sql) and [completion log](../database/postgres/operations.sql) define the physical model. A sale can exist before successful capture. A receipt records the purchased options and price even if the menu changes later.
 
 ## 4. Ticket lifecycle
 
@@ -69,7 +69,7 @@ stateDiagram-v2
   en_route --> delivered
 ```
 
-[Transition guards](../phase06/orders.py) reject stale decisions. Assignment is separate from cooking. A ready meal can wait for a replacement rider. Cancelling after cooking starts refunds the simulated payment but consumes the portion.
+[Transition guards](../backend/orders/orders.py) reject stale decisions. Assignment is separate from cooking. A ready meal can wait for a replacement rider. Cancelling after cooking starts refunds the simulated payment but consumes the portion.
 
 ## 5. Checkout sequence
 
@@ -108,7 +108,7 @@ flowchart LR
   G --> D
 ```
 
-The [relay](../phase90/relay.py) sends invalidations. The [browser](../phase80/stream.js) also checks for changes after interruptions. Redelivery can cause an extra read. It must never execute checkout a second time.
+The [relay](../backend/events/relay.py) sends invalidations. The [browser](../apps/shared/stream.js) also checks for changes after interruptions. Redelivery can cause an extra read. It must never execute checkout a second time.
 
 ## 7. Caching
 
@@ -122,7 +122,7 @@ flowchart LR
   View --> Buy[Validate against PostgreSQL]
 ```
 
-[Redis](../phase91/menus_cache.py) accelerates menu reads. Stock validation stays in the purchase path. This is why simultaneous buyers can see a dish that sells out before confirmation.
+[Redis](../backend/storage/menus_cache.py) accelerates menu reads. Stock validation stays in the purchase path. This is why simultaneous buyers can see a dish that sells out before confirmation.
 
 ## 8. Recommendations
 
@@ -137,7 +137,7 @@ flowchart LR
   G --> H[Temporary visit bonuses and filters]
 ```
 
-See the [scoring rules and comparison](../phase137/Study.md). Only the customer's own page holds the temporary interaction flags. In a small market a popularity threshold can leave the nearest kitchen first.
+See the [scoring rules and comparison](../benchmarks/Study.md). Only the customer's own page holds the temporary interaction flags. In a small market a popularity threshold can leave the nearest kitchen first.
 
 ## 9. Assignment
 
@@ -150,7 +150,7 @@ flowchart LR
   M --> A[Save assignment generation]
 ```
 
-The [transaction](../phase79/dispatch.py) serializes matching. The [solver](../phase132/allocation.py) chooses distinct partners for a batch. The demo has two partners. It does not hold a ticket waiting for a larger batch. With no recent locations, the longest idle partner is chosen first.
+The [transaction](../backend/dispatch/dispatch.py) serializes matching. The [solver](../backend/dispatch/allocation.py) chooses distinct partners for a batch. The demo has two partners. It does not hold a ticket waiting for a larger batch. With no recent locations, the longest idle partner is chosen first.
 
 ## 10. Location and time
 
@@ -164,7 +164,7 @@ flowchart TD
   B -->|expired| G[Withdraw location]
 ```
 
-[Tracking](../phase83/tracking.py) checks order and location scope. Before pickup the customer can receive a time window without rider coordinates. The [road model](../phase87/roads.py) uses a limited [OpenStreetMap extract](../phase86/Attribution.md). It has no live traffic information.
+[Tracking](../backend/tracking/tracking.py) checks order and location scope. Before pickup the customer can receive a time window without rider coordinates. The [road model](../backend/tracking/roads.py) uses a limited [OpenStreetMap extract](../apps/customer/map/Attribution.md). It has no live traffic information.
 
 ## 11. Recovery decisions
 
@@ -194,4 +194,4 @@ flowchart LR
   Staff --> Primary
 ```
 
-The [optional lab](../phase101/lab.yaml) separates the customer traffic experiment from staff handling. Local position memory, a database lock around matching, one database and a small fixed catalogue remain scaling constraints. The 64-buyer exercise is a correctness test on one machine. It does not establish production capacity.
+The [optional lab](../infrastructure/lab.yaml) separates the customer traffic experiment from staff handling. Local position memory, a database lock around matching, one database and a small fixed catalogue remain scaling constraints. The 64-buyer exercise is a correctness test on one machine. It does not establish production capacity.

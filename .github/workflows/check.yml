@@ -1,7 +1,7 @@
 name: Verify Tiffin Lane
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -33,25 +33,28 @@ jobs:
           fi
       - name: Check the published APKs and decision engines
         run: |
-          python phase122/check.py
-          python phase130/check.py
-          python phase131/check_rank.py
-          python phase132/check_solver.py
-          python phase133/check_eta.py
-          for script in phase*/*.js; do node --check "$script"; done
-          for apk in Android-demo/*.apk; do "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"; done
+          python -m android.check
+          python -m tests.unit.check_layout
+          python -m tests.unit.check_signals
+          python -m tests.unit.check_rank
+          python -m tests.unit.check_solver
+          python -m tests.unit.check_eta
+          python -m tests.integration.check_accounts
+          python -m tests.integration.check_roles
+          for script in apps/*/*.js apps/*/*/*.js tests/browser/*.cjs; do node --check "$script"; done
+          for apk in android/apks/*.apk; do "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"; done
       - name: Compile all three clients independently
         run: |
-          python phase122/sdk.py 2> build-errors.txt || {
+          python -m android.sdk 2> build-errors.txt || {
             tail -30 build-errors.txt | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
-          python phase122/check.py
+          python -m android.check
       - name: Test a disposable shop
         run: |
-          python phase75/cluster.py build
-          for test in phase140/reconcile.py phase137/check_riders.py; do
-            python "$test" 2> shop-errors.txt || {
+          python -m tools.cluster build
+          for test in tests.integration.reconcile tests.integration.check_riders; do
+            python -m "$test" 2> shop-errors.txt || {
               grep -E 'Error:|failed|unhealthy' shop-errors.txt | tail -4 | while IFS= read -r line; do echo "::error::$line"; done
               exit 1
             }
@@ -74,4 +77,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tiffin Lane $GITHUB_REF_NAME" --notes-file docs/Release.md Android-demo/*.apk Android-demo/hashes.json docs/Tiffin-Lane.docx
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tiffin Lane $GITHUB_REF_NAME" --notes-file docs/Release.md android/apks/*.apk android/apks/hashes.json docs/Tiffin-Lane.docx

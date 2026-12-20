@@ -3,11 +3,11 @@
 Use Python 3.12, Docker Desktop running Linux containers and a recent Git client with SHA-256 repository support. The default launch stays on loopback. Run the following from the checkout root.
 
 ```powershell
-python phase76/start.py
-python phase75/cluster.py codes
+python -m tools.start
+python -m tools.cluster codes
 ```
 
-Keep registration codes local. Use fictional accounts and unique test passwords. Open [Customer](http://127.0.0.1:8711), [Kitchen](http://127.0.0.1:8712) and [Rider](http://127.0.0.1:8713) in separate windows. Register a buyer, Bowl House staff and Partner 1. For real devices use [Android setup](../Android-Quickstart.md).
+Keep registration codes local. Use fictional accounts and unique test passwords. Open [Customer](http://127.0.0.1:8711), [Kitchen](http://127.0.0.1:8712) and [Rider](http://127.0.0.1:8713) in separate windows. Register a buyer, Bowl House staff and Partner 1. For real devices use [Android setup](../android/Quickstart.md).
 
 ## Three-minute demonstration
 
@@ -29,23 +29,26 @@ Keep registration codes local. Use fictional accounts and unique test passwords.
 - [ ] On Android disconnect USB, reconnect, restore ADB forwarding and retry. Confirm that the existing ticket survives.
 - [ ] Record device model, Android and WebView versions and observed failures. Do not share credentials, registration codes or exact private GPS positions.
 
-Stop with **Stop Shared.cmd** or run `python phase75/cluster.py down`. The shop volumes remain available for the next session.
+Stop with **Stop Shared.cmd** or run `python -m tools.cluster down`. The shop volumes remain available for the next session.
 
 ## Automated reproduction
 
 Run one Docker exercise at a time. The isolated shops bind ports 28711 to 28713. Each test tears down its own disposable volumes. Run the browser exercise on Windows with Edge, Node and Playwright accessible to Node.
 
 ```powershell
-python phase122/check.py
-python phase75/cluster.py build
-python phase140/reconcile.py
-python phase94/recovery.py
-python phase95/handoff_race.py
-python phase135/check_peers.py
-python phase137/check_riders.py
-python phase93/load.py
+python -m android.check
+python -m tests.unit.check_layout
+python -m tests.integration.check_accounts
+python -m tests.integration.check_roles
+python -m tools.cluster build
+python -m tests.integration.reconcile
+python -m tests.integration.recovery
+python -m tests.integration.handoff_race
+python -m tests.integration.check_peers
+python -m tests.integration.check_riders
+python -m tests.integration.load
 $env:CHECK_HOME='1'
-python phase77/check_docker_browser.py
+python -m tests.browser.check_docker_browser
 ```
 
-See [the benchmark guide](../phase137/Study.md) for engine tests and [Android build instructions](../phase122/Build.md) for independent compilation. The presentation captures come from synthetic accounts. Browser checks cannot verify Android hardware.
+See [the benchmark guide](../benchmarks/Study.md) for engine tests and [Android build instructions](../android/Build.md) for independent compilation. The presentation captures come from synthetic accounts. Browser checks cannot verify Android hardware.

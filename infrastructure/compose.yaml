@@ -1,0 +1,86 @@
+services:
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server","--save","","--appendonly","no","--maxmemory","32mb","--maxmemory-policy","allkeys-lru"]
+    networks: [storage]
+    tmpfs: [/data]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tiffin
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tiffin"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [storage]
+  forecast:
+    image: tiffin-shared:1.1.0
+    command: ["python","-m","backend.worker"]
+    deploy:
+      replicas: 2
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: tiffin
+      PGUSER: postgres
+    secrets: [db_password]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [storage]
+  api:
+    image: tiffin-shared:1.1.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CITY_LAT: ${CITY_LAT:-28.6139}
+      CITY_LON: ${CITY_LON:-77.2090}
+      PGHOST: db
+      PGDATABASE: tiffin
+      PGUSER: postgres
+      SHOP_HOST: ${SHOP_HOST:-127.0.0.1}
+      EXTERNAL_BASE: ${EXTERNAL_BASE:-871}
+      SHOP_MODE: ${SHOP_MODE:-local}
+    secrets: [db_password]
+    volumes:
+      - shop:/store
+    tmpfs:
+      - /operator:uid=10001,gid=10001,mode=0700
+      - /tmp
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${SHOP_HOST:-127.0.0.1}:${EXTERNAL_BASE:-871}1:8711"
+      - "${SHOP_HOST:-127.0.0.1}:${EXTERNAL_BASE:-871}2:8712"
+      - "${SHOP_HOST:-127.0.0.1}:${EXTERNAL_BASE:-871}3:8713"
+    networks: [edge,storage]
+    healthcheck:
+      test: ["CMD","python","-m","backend.health"]
+      interval: 8s
+      timeout: 5s
+      retries: 12
+networks:
+  edge: {}
+  storage:
+    internal: true
+secrets:
+  db_password:
+    file: ${SHOP_SECRET:?use the cluster launcher}
+volumes:
+  pg: {}
+  shop: {}
