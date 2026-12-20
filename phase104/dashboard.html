@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiffin Lane · Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#153e34;font:16px system-ui}main{width:min(1040px,92%);margin:32px auto}
+header,nav,.line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header,.line{justify-content:space-between}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}b{font-size:20px;letter-spacing:-.5px}b:before{content:"";display:inline-block;width:15px;height:15px;border-radius:50%;background:#ff713e;margin-right:9px}
+h1{font:clamp(40px,6vw,72px)/1.04 Georgia;margin:54px 0 24px;letter-spacing:-2px}
+section{background:white;border-radius:18px;margin:18px 0;padding:24px}
+.hero{background:#123e34;color:white}h2{font-size:18px;margin:0 0 15px}
+small,#stamp{font-size:13px;opacity:.78}#stamp{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:22px 12px}
+strong{display:block;font:500 34px system-ui;letter-spacing:-1px}
+.track{background:#ffd1aa;border-radius:8px;overflow:hidden;margin:22px 0 9px;height:14px}
+#bar{height:100%;background:#8ad6a4;width:0}.track:has(#bar.empty){background:#42685a}p{font-size:14px;line-height:1.6;margin:14px 0 0}footer{font-size:13px;line-height:1.6}
+</style>
+<main>
+<header><b>Tiffin Lane</b><nav><a href="http://127.0.0.1:28711/" target="_blank" rel="noopener">Customer</a><a href="http://127.0.0.1:28712/" target="_blank" rel="noopener">Restaurant</a><a href="http://127.0.0.1:28713/" target="_blank" rel="noopener">Rider</a></nav></header>
+<div class="line"><h1>Inside the shop</h1><span id="stamp" role="status">Connecting…</span></div>
+<section class="hero"><div class="line"><h2>Customer traffic</h2><small>Last 60 seconds · up to 2,000 responses</small></div>
+<div class="grid" id="traffic"></div>
+<div class="track"><div class="empty" id="bar"></div></div>
+<div class="line"><small id="first"></small><small id="second"></small></div>
+<p>Responses by server, busiest first. The 95th percentile includes completed live streams and page assets.</p></section>
+<section><h2>Order flow</h2><div class="grid" id="orders"></div><p>Customers have a valid session. Kitchens have an open ticket. Payments and deliveries are totals since the shop opened.</p></section>
+<section><h2>Storage and background work</h2><div class="grid" id="system"></div><p>Pending work includes refreshes and kitchen forecasts. Cache hits cover all Redis lookups since startup.</p></section>
+<footer>Local experiment · Refreshes about every five seconds. A dash means no measurement is available.</footer>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+function render(id,fields,d){
+ by(id).replaceChildren(...Object.entries(fields).map(([key,label])=>{
+ const div=document.createElement('div'),num=document.createElement('strong'),text=document.createElement('small');
+ num.textContent=d[key]??'—';text.textContent=label;div.append(num,text);return div
+ }))
+}
+async function update(){
+ let d={};
+ try{d=await (await fetch('/metrics')).json()}catch{}
+ const ok=d.stamp&&Date.now()/1000-d.stamp<25;
+ if(!ok)d={};
+ by('stamp').textContent=ok?'Updated '+new Date(d.stamp*1000).toLocaleTimeString():'Waiting for measurements';
+ render('traffic',{requests:'Responses',p95:'95th percentile (ms)',errors:'Server errors'},d);
+ render('orders',{sessions:'Customers',kitchens:'Kitchens',available:'Free riders',tickets:'Active orders',sales:'Payments',delivered:'Delivered'},d);
+ render('system',{queries:'Active DB queries',hits:'Cache hit rate',queue:'Pending work'},d);
+ const [a,b]=d.counts||[0,0];
+ by('bar').classList.toggle('empty',!a);by('bar').style.width=(a?100*a/(a+b):0)+'%';
+ by('first').textContent=a?'Busiest server · '+a:'No traffic measured';
+ by('second').textContent=a?'Other server · '+b:'';
+ setTimeout(update,5000)
+}
+update()
+</script></html>

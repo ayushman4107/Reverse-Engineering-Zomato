@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiffin Lane · Restaurant</title><link rel="stylesheet" href="/work.css">
+<script src="/session.js" defer></script><script src="/view.js" defer></script><script src="/work.js" defer></script></head>
+<body class="restaurant"><header><span>Tiffin Lane &nbsp; / &nbsp; Restaurant</span><strong id="name"></strong></header>
+<main><div class="top"><h1>Kitchen orders</h1><button id="refresh">Refresh</button></div>
+<p id="status" role="status">Connecting…</p>
+<div class="serviceBar"><button id="sound" aria-pressed="false">Sound off</button><span id="rush"></span></div>
+<div id="sections" hidden><button id="tickets" aria-pressed="true">Orders</button><button id="manage" aria-pressed="false">Menu &amp; stock</button></div>
+<div id="inventory" hidden></div>
+<dialog id="editor"><form id="dishForm">
+<h2 id="dishTitle"></h2>
+<label>Price in rupees<input name="price" type="number" step="0.01" min="1" max="10000" required></label>
+<label>Available portions<input name="stock" type="number" min="0" max="999" step="1" required></label>
+<label><input type="checkbox" name="active"> Listed for sale</label>
+<p id="changed" hidden>Stock or price changed. Close this window and reopen the item to use its latest values.</p>
+<div class="actions"><button id="saveItem">Save item</button><button type="button" id="closeItem">Close</button></div>
+</form></dialog>
+<div id="jobs" aria-live="polite"></div>
+<details id="sales" hidden><summary>Recent deliveries</summary><div id="salesRows"></div></details><footer>Local demo · Simulated orders only</footer></main></body></html>

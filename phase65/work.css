@@ -1,0 +1,110 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#1a322b;background:#f4f5ef;--ink:#124939;--accent:#caf078;--width:1060px}
+.rider{background:#f2f5fa;color:#142949;--ink:#173660;--accent:#9ef0ed;--width:540px}
+header,.top,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{background:var(--ink);padding:20px max(5%,(100% - var(--width))/2);color:white}header strong{color:var(--accent)}
+main{width:min(90%,var(--width));margin:32px auto}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:0}
+#status,footer,small{color:#526860;font-size:14px}footer{margin-top:42px}
+#jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin-top:25px}
+article{background:white;border:1px solid #d9e1dd;border-top:5px solid var(--ink);border-radius:16px;padding:22px}
+article h2{margin:8px 0;font-size:24px}article p{padding:12px 0;border-top:1px dashed #c4d0ce;margin:0}
+button{border:1px solid #bbc8c6;background:white;font:inherit;font-weight:600;color:var(--ink);border-radius:12px;min-height:46px;padding:10px 16px;cursor:pointer}
+.actions{margin-top:18px}.actions button:first-child{flex:1;background:var(--ink);color:white}.actions button+button{color:#a33226}
+button:disabled{opacity:.55}.empty{border:1px dashed #a3b6b3;border-radius:18px;padding:40px 24px;text-align:center}
+.rider article h2{font-size:29px}.rider article button{min-height:56px}.rider article{border-top-width:8px}
+
+.restaurant #jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.restaurant section{background:#e8ece6;border-radius:18px;padding:12px}
+.restaurant section>h2{margin:4px 4px 16px;display:flex;align-items:center;justify-content:space-between;font-size:18px}
+.restaurant section>h2 span{padding:3px 10px;background:#fff;border-radius:10px}
+.restaurant article{margin:10px 0;padding:16px}.restaurant article p{font-size:18px;font-weight:600;margin-top:10px}
+.restaurant .placed article{border-top-color:#d47b26}.restaurant .ready article{border-top-color:#44936b}
+.restaurant section>p{padding:14px 4px;font-size:14px;color:#57655e}
+.route{padding:18px 0}.route div{border-left:2px dashed #abc2ce;position:relative;padding:0 0 15px 22px;margin-left:8px}
+.route div:last-child{border:0;padding-bottom:0}.route div:before{content:'';position:absolute;width:12px;height:12px;background:#cddbe1;left:-7px;top:5px;border-radius:50%}
+.route .active:before{background:#017866;box-shadow:0 0 0 4px #d0f3e8}.route .active small{color:#016451;font-weight:700}
+.rider .route div:not(.active) h2{font-size:19px;color:#57687c}
+@media(max-width:860px){.restaurant #jobs{grid-template-columns:1fr}.restaurant section>p{padding:0}.restaurant section>h2{margin-bottom:6px}}
+
+#account{background:white;border:1px solid #ddd;border-radius:12px;margin:6px auto;width:min(91%,1030px);padding:8px 14px;color:#363b42;font-size:14px}
+#account summary{cursor:pointer;overflow-wrap:anywhere;font-weight:600}
+#account button{margin:8px 6px 0 0;color:#99283b;font-size:14px}
+
+[hidden]{display:none!important}
+#sections{display:flex;gap:6px;margin:20px 0}
+#sections [aria-pressed=true]{background:var(--ink);color:white}
+#inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}
+#inventory article{margin:0;padding:20px}#inventory h2{margin:0 0 16px}
+#editor{color:var(--ink);border:0;border-radius:18px;max-width:min(92vw,420px);padding:26px}
+#editor::backdrop{background:#162a2880}#editor label{display:block;font-weight:600;margin-top:14px}
+#editor input[type=number]{width:100%;font:inherit;padding:10px;border:1px solid #98aaa5;border-radius:10px;display:block;margin-top:6px}
+#changed{color:#942420}
+
+.shift{border-radius:18px;padding:12px 18px;background:#e1ebf6;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.shift button{background:#183960;color:white}
+
+/* Kitchen pass */
+.restaurant{--ink:#123d32;--accent:#ffd39d;--width:1180px;background:#faf8f1;color:#173e34}
+.restaurant main{margin-top:22px}
+.restaurant header{padding-block:18px}
+.restaurant header span{font-weight:700}
+.restaurant header strong{font:25px Georgia}
+.restaurant h1{font:clamp(30px,4vw,48px)/1.1 Georgia;letter-spacing:-1.3px}
+.restaurant #account{width:min(90%,1180px);background:none;border:none;padding:8px 0;color:#50655e}
+.restaurant article small{display:block;margin-bottom:4px;font-size:13px}
+.restaurant article small:first-child{display:inline-block;letter-spacing:.8px;color:#42544b;font-weight:700}
+.ticketValue,#salesRows b{float:right;font-variant-numeric:tabular-nums}
+.restaurant section{background:#f1eee4;padding:14px}
+.restaurant section h2{gap:8px;justify-content:start}
+.restaurant section h2:before{content:'';width:10px;height:10px;border-radius:50%;background:#df7a26}
+.restaurant .cooking h2:before{background:#5375ba}
+.restaurant .ready h2:before{background:#168468}
+.restaurant section h2 span{margin-left:auto;font-size:15px}
+.restaurant .cooking article{border-color:#dce2ea;border-top-color:#5375ba}
+.restaurant article p{font-size:16px}
+.restaurant article label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;font-size:13px}
+.restaurant select{font:inherit;background:#faf8f1;color:#153d32;padding:9px 5px;border:1px solid #c4d0c8;border-radius:9px}
+.restaurant article{box-shadow:0 4px 14px #10221308;overflow-wrap:anywhere}
+.restaurant #sections{border-bottom:1px solid #daddd4;gap:16px;margin-bottom:18px}
+.restaurant #sections button{padding:8px 3px;background:transparent;border-width:0 0 3px;border-color:transparent;color:#64726a;border-radius:0}
+.restaurant #sections button[aria-pressed=true]{border-color:#d56832;color:var(--ink)}
+.serviceBar{display:flex;gap:12px;align-items:center;font-size:14px}
+#sound{min-height:38px;font-size:14px;padding:7px 14px;border-radius:22px}
+#sound[aria-pressed=true]{background:#daeed9}
+#sales,.rider #runs{background:white;margin:24px 0;padding:19px;border:1px solid #deded4;border-radius:16px;font-size:14px}
+#sales summary,#runs summary{font-weight:700;cursor:pointer}
+#salesRows p,#runRows p{border-top:1px solid #ecece6;padding-top:10px}
+#salesRows small{display:block;margin-top:14px}
+@media(max-width:640px){.restaurant header strong{font-size:20px}.restaurant header span{font-size:13px}.restaurant #sections button{font-size:15px}.restaurant #jobs{gap:12px}.restaurant section{padding:12px}}
+
+/* Rider app */
+.rider{--ink:#142f48;--accent:#acf0d8;background:#edf2f2}
+.rider main,.rider #account{width:min(92%,var(--width));margin:12px auto}
+.rider header{padding:16px max(4%,(100% - var(--width))/2)}
+.rider #account{background:none;border:0;padding:0}
+.rider header strong{overflow-wrap:anywhere}
+.rider .shift{border-radius:14px;margin:14px auto 20px;background:white;min-height:50px}
+.shift strong:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#92a5ab;margin-right:10px}
+.shift.on strong:before{background:#008257;box-shadow:0 0 0 4px #daf3eb}
+.rider .top h1{font:normal 31px Georgia}
+.rider #refresh{background:none;border:none;text-decoration:underline;text-underline-offset:4px;min-height:40px;padding:0}
+.rider #status{margin:5px 0 9px}
+.rider #jobs{margin-top:12px}
+.rider article{padding:0 20px 18px;border:0;overflow:hidden;border-radius:21px;box-shadow:0 6px 20px #203f4612}
+.stepTitle{background:var(--ink);color:white;padding:17px 20px;display:flex;align-items:center;gap:12px;margin:0 -20px 16px}
+.stepTitle small{color:var(--accent);font-weight:700;font-size:12px}
+.stepTitle strong{font-size:18px;letter-spacing:-.3px}
+.rider article>small{display:block}
+.rider .route{padding:20px 0 14px}
+.route h2,.rider article h2{margin:1px 0;font-size:26px;letter-spacing:-.7px}
+.rider .route small{font-size:11px;letter-spacing:1.3px;font-weight:700}
+.rider .deliveryNote{background:#e5f5eb;color:#115237;border:0;border-radius:9px;padding:10px 13px;margin-bottom:13px;font-size:14px;font-weight:600}
+.rider article p:not(.deliveryNote){font-size:15px;padding-block:8px}
+.rider .actions{gap:6px}
+.rider .actions button{min-height:50px;width:100%}
+.rider .actions button:first-child{background:#00654d;border:none;color:white;flex:auto}
+.rider .actions [data-action=release]{background:none;border:none;font-size:14px;color:#a33226;min-height:42px}
+.rider #gps{background:white;padding:16px;border-radius:16px;margin-top:15px}
+.rider #gps p{font-size:13px;line-height:1.5;color:#485f71;margin:0 0 10px}
+.rider #gps p:last-child{margin:10px 0 0}
+#runRows small{display:block;margin-top:6px}
+.rider .empty{background:white;padding:32px 20px;border:1px solid #d8e4e1}

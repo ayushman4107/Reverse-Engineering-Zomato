@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{--ink:#262334;--key:#be3045;--wash:#fff2ee;margin:0;background:var(--wash);color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}
+.restaurant{--key:#114f3f;--wash:#edf3ec}.rider{--key:#163e70;--wash:#eef5fe}
+main{width:min(100%,450px);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 16px 50px #24203c0f;margin:24px auto}
+.identity{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;color:var(--key);font-weight:650;font-size:14px}
+strong{font:italic bold 24px Georgia;letter-spacing:-1px}
+.hero{height:100px;overflow:hidden;position:relative;background:var(--key)}
+.customer .hero:after{content:'';position:absolute;inset:-4%;background:url(/dishes.png) 0 14% / 200% auto}
+.restaurant .hero,.rider .hero{height:8px}
+section{padding:22px 28px}h1{font-size:28px;letter-spacing:-1px;margin:0}p,footer{font-size:14px;color:#666571;margin:6px 0 16px}label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+input,button{font:inherit;min-height:46px;width:100%;border-radius:12px;border:1px solid #dad9de;background:white;padding:10px 14px;color:inherit}
+input{display:block;margin-top:6px;font-size:16px;font-weight:400}input:focus-visible{outline:2px solid var(--key)}
+button{background:var(--key);color:white;font-weight:650;cursor:pointer;border:0}button:disabled{opacity:.5}#toggle{background:white;color:var(--key);margin:6px 0}
+#error{color:#a01e30}footer{font-size:12px;text-align:center;margin-bottom:0}
+[hidden]{display:none}@media(max-width:480px){body{background:white;display:block}main{margin:0;border-radius:0;box-shadow:none}section{padding:22px}}
+

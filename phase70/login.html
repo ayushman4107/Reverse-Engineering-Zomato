@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiffin Lane · Sign in</title><link rel="stylesheet" href="/login.css"><script src="/login.js" defer></script></head>
+<body class="ROLE_ID"><main>
+<div class="identity"><strong>Tiffin Lane</strong><span id="role"></span></div>
+<div class="hero"></div>
+<section><h1></h1><p id="lead"></p>
+<form><label hidden>Display name<input name="name" autocomplete="nickname" maxlength="32"></label>
+<label>Username<input name="username" autocapitalize="none" autocomplete="username" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]{3,32}" required></label>
+<label>Passphrase<input name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
+<label hidden>Invitation code<input name="invite" autocomplete="off" placeholder="From the local operator"></label>
+<p id="error" role="alert"></p><button id="submit">Sign in</button>
+</form><button id="toggle">Create an account</button>
+<footer>Local study · Use fictional details and a unique test passphrase.</footer></section>
+</main></body></html>

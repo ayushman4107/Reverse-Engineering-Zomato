@@ -1,0 +1,37 @@
+services:
+  api:
+    environment:
+      LAB_NODE: primary
+    ports: !override
+      - "127.0.0.1:28712:8712"
+      - "127.0.0.1:28713:8713"
+  buyer:
+    image: tiffin-shared:7
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      LAB_NODE: buyer
+      PGHOST: db
+      PGDATABASE: tiffin
+      PGUSER: postgres
+      SHOP_HOST: 127.0.0.1
+      SHOP_MODE: local
+      EXTERNAL_BASE: "2871"
+    secrets: [db_password]
+    networks: [storage]
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8711/health',timeout=2)"]
+      interval: 3s
+      retries: 10
+  gateway:
+    image: nginx:1.28-alpine
+    depends_on:
+      buyer:
+        condition: service_healthy
+    volumes:
+      - ../phase101/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks: [edge,storage]
+    ports: ["127.0.0.1:28711:8711"]

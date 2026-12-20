@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiffin Lane · Lunch market</title><link rel="stylesheet" href="/market.css">
+<script src="/market.js" defer></script></head>
+<body><header><div class="wrap line">
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#b44322"/><g fill="none" stroke="#fff8e5" stroke-width="2.1" stroke-linecap="round"><path d="M11 19h18v7q0 4-4 4H15q-4 0-4-4zM9 16h22M12 23h16M15 13q0-7 5-7t5 7"/></g></svg>Tiffin Lane</div>
+<label>Deliver to <select id="address" aria-label="Delivery area"></select></label></div></header>
+<main class="wrap">
+<nav id="profiles" aria-label="Demo customers"><div><strong>Demo customer</strong><span>Open another name in a new tab</span></div><div class="names"><!--CUSTOMERS--></div><!--GUESTS--></nav>
+<div class="line intro"><div><small>Lunch service &nbsp; / &nbsp; Local demo</small>
+<h1>Lunch around the corner</h1></div><button id="refresh" class="text">Refresh menus</button></div>
+<div id="error" role="alert" hidden></div>
+<section id="recovery" aria-live="polite" hidden></section>
+<section id="trip" aria-live="polite" hidden></section>
+<details id="history" hidden><summary>Recent receipts</summary><div id="receipts"></div></details>
+<div class="layout"><div>
+<div class="line"><h2 id="count">Checking kitchens…</h2><label class="search"><input id="search" type="search" placeholder="Find a dish or kitchen" aria-label="Find a dish or kitchen"></label></div>
+<label class="sort">Show first <select id="sort"><option value="nearest">Nearest kitchens</option><option value="familiar">Familiar dishes</option><option value="explore">Other kitchens</option><option value="rotate">Least recent visits</option></select></label>
+<p id="reason" aria-live="polite"></p>
+<div id="menus"></div></div>
+<aside id="basket" aria-label="Basket" aria-live="polite"></aside></div>
+<footer>Fictional kitchens and payments · No real order will be placed. Prices are in Indian rupees.</footer></main>
+<dialog id="switch"><h2 id="switchTitle">Change kitchens?</h2><p id="switchText"></p><form method="dialog"><button value="no">Keep basket</button> <button value="yes" class="primary">Replace basket</button></form></dialog>
+</body></html>
