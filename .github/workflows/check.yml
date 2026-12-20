@@ -26,7 +26,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Locate the Android platform and compiler
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/d8" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
       - name: Check the published APKs and decision engines
         run: |
           python phase122/check.py
@@ -38,13 +42,20 @@ jobs:
           for apk in Android-demo/*.apk; do "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"; done
       - name: Compile all three clients independently
         run: |
-          python phase122/sdk.py
+          python phase122/sdk.py 2> build-errors.txt || {
+            tail -30 build-errors.txt | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
           python phase122/check.py
       - name: Test a disposable shop
         run: |
           python phase75/cluster.py build
-          python phase140/reconcile.py
-          python phase137/check_riders.py
+          for test in phase140/reconcile.py phase137/check_riders.py; do
+            python "$test" 2> shop-errors.txt || {
+              grep -E 'Error:|failed|unhealthy' shop-errors.txt | tail -4 | while IFS= read -r line; do echo "::error::$line"; done
+              exit 1
+            }
+          done
   release:
     if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
     permissions:
