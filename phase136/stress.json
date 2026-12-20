@@ -1,0 +1,62 @@
+{
+  "three_kitchen_top1": {
+    "new": {
+      "nearest": 0.339,
+      "repeat": 0.339,
+      "popular": 0.424,
+      "hybrid": 0.424
+    },
+    "loyal": {
+      "nearest": 0.338,
+      "repeat": 0.671,
+      "popular": 0.417,
+      "hybrid": 0.665
+    },
+    "change": {
+      "nearest": 0.338,
+      "repeat": 0.052,
+      "popular": 0.251,
+      "hybrid": 0.048
+    },
+    "uniform": {
+      "nearest": 0.342,
+      "repeat": 0.309,
+      "popular": 0.309,
+      "hybrid": 0.308
+    }
+  },
+  "independent_grid": {
+    "fresh": {
+      "changed": 187,
+      "seconds": [
+        -7.5871,
+        -15.598,
+        -0.147
+      ]
+    },
+    "one_missing": {
+      "changed": 245,
+      "seconds": [
+        -11.8688,
+        -23.3137,
+        -1.1062
+      ]
+    },
+    "none": {
+      "changed": 0,
+      "seconds": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "wrong_prep": {
+      "changed": 170,
+      "seconds": [
+        10.6048,
+        2.1115,
+        18.7251
+      ]
+    }
+  }
+}

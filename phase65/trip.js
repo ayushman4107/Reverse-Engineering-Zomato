@@ -45,9 +45,9 @@ function renderTrip(){
  }else panel.append(el('p',paymentSummary(o)));
  if(o.stage==='delivered'&&o.payment==='paid'&&typeof renderRating==='function')renderRating(panel,o);
  if(o.check)panel.append(button('Check '+o.check,()=>send('check'),'primary','check'));
- if(['placed','cooking','ready'].includes(o.stage))panel.append(button('Cancel order',()=>send('cancel'),'','cancel'));
+ if(['placed','cooking','ready'].includes(o.stage))panel.append(button('Cancel order',()=>{if(confirm(o.stage==='placed'?'Cancel this order and request a refund?':'Preparation has started. Cancel and request a refund? The portion cannot return to stock.'))send('cancel')},'','cancel'));
 }
-let checking=false,dirty=false,nextIdleCheck=0;
+let checking=false,dirty=false,nextIdleCheck=0,nextEstimateCheck=0;
 async function checkOrder(){
  if(checking||busy||pending||!state||document.hidden)return;
  const forced=dirty;
@@ -60,7 +60,15 @@ async function checkOrder(){
  const previous=state;
  try{
   let next;
-  if(window.readUpdates){
+  // A GPS fix can expire without an order revision. Recheck only during pickup.
+  const pickup=previous.order?.assigned&&['cooking','ready'].includes(previous.order.stage);
+  const refreshEstimate=pickup&&performance.now()>=nextEstimateCheck;
+  if(refreshEstimate){
+   const response=await api('state');
+   if(!response.ok)throw Error();
+   next=await response.json();
+   nextEstimateCheck=performance.now()+45000;
+  }else if(window.readUpdates){
    const result=await window.readUpdates();
    if(!result){document.getElementById('offline')?.remove();return}
    next=result.current;version=result.version;
@@ -73,7 +81,7 @@ async function checkOrder(){
   if(busy||pending||state!==previous){dirty=true;version=null;return}
   const cartChanged=next.cart.revision!==previous.cart.revision;
   const menuChanged=JSON.stringify(next.suggestions)!==JSON.stringify(previous.suggestions)||JSON.stringify(next.menus)!==JSON.stringify(previous.menus);
-  if(next.order?.arrivalWindow?.low!==previous.order?.arrivalWindow?.low||next.order?.arrivalWindow?.high!==previous.order?.arrivalWindow?.high||next.order?.feedback?.stars!==previous.order?.feedback?.stars||next.order?.silent!==previous.order?.silent||cartChanged||menuChanged||next.order?.rev!==previous.order?.rev||next.order?.payment!==previous.order?.payment||next.order?.id!==previous.order?.id){
+  if((refreshEstimate&&next.order?.arrivalWindow)||next.order?.arrivalWindow?.low!==previous.order?.arrivalWindow?.low||next.order?.arrivalWindow?.high!==previous.order?.arrivalWindow?.high||next.order?.feedback?.stars!==previous.order?.feedback?.stars||next.order?.silent!==previous.order?.silent||cartChanged||menuChanged||next.order?.rev!==previous.order?.rev||next.order?.payment!==previous.order?.payment||next.order?.id!==previous.order?.id){
    const reviewChanged=offer&&cartChanged;
    const menu=next.menus.find(k=>k.id===previous.cart.outlet)?.menu||[];
    const priceChanged=offer&&!cartChanged&&menuChanged&&previous.lines.some(line=>

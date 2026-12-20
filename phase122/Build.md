@@ -1,19 +1,21 @@
-# Android study build
+# Building the Android demo
 
-The APKs load the original Tiffin Lane interfaces from the PC. No part of a Zomato APK is a build input. The ordinary shared release includes the three compiled APKs. The research archive contains sources only.
+The APKs are thin WebView clients. The PC supplies the live UI, orders and storage. Only the delivery role requests foreground location. Use test data on a trusted PC.
 
-## Local prerequisites
+## Portable SDK build
 
-Use Python 3.12, Docker Desktop with the eclipse-temurin:21-jdk-alpine image and these build inputs under tools02. The original workspace already has them.
+Install Python 3.12 and JDK 17 on PATH. Set ANDROID_HOME to the Android SDK. Install the platform and build tools, then run from the repository root.
 
-* android-compile.jar is the compile-time Android API archive org.robolectric:android-all:6.0.1_r3-robolectric-r1 from Maven Central. The build checks its SHA-256.
-* aapt2.exe is the Windows resource compiler from the prebuilt/windows directory in the local Apktool JAR.
-* jadx/lib/jadx-1.5.7-all.jar supplies D8 and the Android signing and verification library. Only the Lane application classes are compiled into the app.
+```sh
+sdkmanager "platforms;android-35" "build-tools;35.0.0"
+python phase122/sdk.py
+python phase122/check.py
+```
 
-Run `python phase122/build.py` to produce a new set with a fresh temporary test key. Run `python phase122/check.py` for static and mocked USB checks, then `python phase77/package_shared.py` to include the APKs in the shared download. Rebuilding invalidates signature compatibility with the earlier set. Preserve the existing ZIP if phones are using it.
+The script compiles Lane.java, emits DEX, creates three package manifests, aligns the resources and verifies each signature. A temporary key signs all three apps. Each rebuild replaces Android-demo with a new signing identity. Back up any previous APKs first. Android may require you to uninstall an earlier build, which removes local application data. The APKs in Git are demo builds, not Play Store releases.
 
-## Boundaries
+## Original workstation build
 
-The Java activity restricts requests to its assigned local HTTP origin and disables file and content access. Its package name selects the port. The server still checks the user's role. The launch activity accepts no URL from the caller. Only the rider package requests foreground location when sharing starts. USB forwarding is required. Use test accounts and a trusted PC.
+The initial binaries were compiled using phase122/build.py on Windows with Docker, Temurin 21 and external build inputs. TIFFIN_TOOLS points at a directory with android-compile.jar (Robolectric android-all 6.0.1_r3-robolectric-r1), aapt2.exe and jadx/lib/jadx-1.5.7-all.jar for D8 and the signing library. The SDK route above avoids those local tools. Neither method uses Zomato APKs or source.
 
-Static checks verify APK signatures, role labels, package identities, launcher declarations and the rider-only location permission. Mocked commands verify role selection and handling of occupied ports. They cannot establish Android WebView rendering, permission prompts, background behavior or successful GPS updates on real hardware.
+The offline check verifies the ZIP, DEX header, resource alignment, file hashes and mocked ADB behaviour. A physical phone test remains necessary.

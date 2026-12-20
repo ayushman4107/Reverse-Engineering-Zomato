@@ -1,0 +1,54 @@
+name: Verify Tiffin Lane
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Check the published APKs and decision engines
+        run: |
+          python phase122/check.py
+          python phase130/check.py
+          python phase131/check_rank.py
+          python phase132/check_solver.py
+          python phase133/check_eta.py
+          for script in phase*/*.js; do node --check "$script"; done
+          for apk in Android-demo/*.apk; do "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"; done
+      - name: Compile all three clients independently
+        run: |
+          python phase122/sdk.py
+          python phase122/check.py
+      - name: Test a disposable shop
+        run: |
+          python phase75/cluster.py build
+          python phase140/reconcile.py
+          python phase137/check_riders.py
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    permissions:
+      contents: write
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Attach the repository builds to the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Tiffin Lane $GITHUB_REF_NAME" --notes-file docs/Release.md Android-demo/*.apk Android-demo/hashes.json docs/Tiffin-Lane.docx
