@@ -1,16 +1,28 @@
-# Reverse-Engineering-Zomato
+# Tiffin Lane
 
-## Tiffin Lane | An independent food delivery systems study
+**One rider is free. The oldest meal is still cooking. A newer meal is ready. Which should go first?**
 
-Follow one order from checkout through the kitchen to a rider. Three role-specific apps share a PostgreSQL-backed shop, live updates and a Redis menu cache. This educational project contains original implementation code and fictional data. It has no affiliation with Zomato.
+I built three Android apps to study how a food delivery system handles one order from checkout to handover. Then I found a scheduling problem in my own implementation. With only one rider available, the query selects the oldest ticket before the matching algorithm sees the ready meal.
 
-<p align="center">
-  <img src="docs/images/home-390.png" height="370" alt="Customer restaurant discovery">
-  <img src="docs/images/rider-trip.png" height="370" alt="Partner delivery screen">
-  <img src="docs/images/tracking.png" height="370" alt="Customer tracking view">
-</p>
+[Watch the narrated Android demo (MP4, 1:54)](https://github.com/ayushman4107/Reverse-Engineering-Zomato/raw/refs/heads/main/docs/Tiffin-Lane-demo.mp4) · [Word report](docs/Tiffin-Lane.docx) · [Experiment and data](benchmarks/Dispatch.md) · [Testing guide](docs/Testing.md)
 
-[System design](docs/Architecture.md) · [Study evidence](docs/Evidence.md) · [Word report](docs/Tiffin-Lane.docx) · [Benchmarks](benchmarks/Study.md) · [Test walkthrough](docs/Testing.md)
+## Could a rider deliver a meal during the wait?
+
+![Two schedules with the same rider and kitchen. In this worked example, B arrives 34.5 minutes sooner while A arrives at the same time.](docs/images/dispatch-comparison.png)
+
+In a separate simulation of **10,000 order pairs**, I sent the ready meal first only when the rider could return before the older meal's earliest expected finish. With preparation errors bounded at five minutes and travel errors at 25%, this saved **5.66 minutes per order** on average versus oldest first. No older orders were delayed within those bounds. Always choosing the ready meal saved more time but delayed 4,674 older orders.
+
+When the error bounds doubled, 131 older orders were delayed under the protected return rule. When a second rider arrived after three minutes under the original bounds, the mean saving fell to 25 seconds per order.
+
+**Open question for delivery platforms:** How do you decide when to reserve a rider and when to use the waiting time for another trip?
+
+This independent IIIT Pune project draws on [observations of the Zomato Android app](docs/Evidence.md). All dispatch results describe Tiffin Lane. Zomato's production policy is unknown. The alternative rule runs in the simulator only.
+
+## Three apps, one shared shop
+
+![Customer, kitchen and rider apps connect to the Python service, backed by PostgreSQL and Redis](docs/images/architecture.png)
+
+[Architecture walkthrough](docs/Architecture.md) · [Ranking and ETA benchmarks](benchmarks/Study.md) · [Download the demo locally](docs/Tiffin-Lane-demo.mp4)
 
 ### Start on Windows
 
@@ -37,7 +49,7 @@ Use **Staff Codes.cmd** locally for the first staff registrations. Use invented 
 1. A customer reviews a quote. PostgreSQL checks ownership, prices and stock at purchase. Redis only accelerates menu reads.
 2. The kitchen receives a change hint and reads its current queue. Acceptance starts a preparation clock. A rider can join later.
 3. The matching service compares travel time, food delay and rider waiting. Collection requires both kitchen readiness and arrival by the assigned rider.
-4. The customer can track an opted-in partner after pickup. Completion closes the trip and enables a rating.
+4. The customer can open Orders and tap **Simulate delivery** during an active order. Live location requires the rider to opt in after going online and keep the app visible. The customer sees it after pickup. Completion closes the trip and enables a rating.
 
 ### What the tests established
 
@@ -76,4 +88,4 @@ The repository groups each role, backend domain and test suite by its responsibi
 | Android | [Source](android/Lane.java), [SDK build](android/Build.md), [checksums](android/apks/hashes.json) |
 | Delivery | [Automated checks](.github/workflows/check.yml), [GitHub Releases](https://github.com/ayushman4107/Reverse-Engineering-Zomato/releases) |
 
-**Scope.** Payments, customers and benchmark outcomes are simulated. Physical Android testing remains pending. The reference application's APKs, decoded resources and private research material are excluded. The backend is an original design. Screenshots show fictional transactions. Map data is from [OpenStreetMap contributors](apps/customer/map/Attribution.md).
+**Scope.** Payments, customers and benchmark outcomes are simulated. A physical Android walkthrough covered checkout through rating and the 60-second tracking replay. Live GPS accuracy and USB reconnection still need field tests. The demo uses synthetic English narration generated with [Piper Ryan Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/medium) and fictional transactions. The reference application's APKs, decoded resources and private research material are excluded. The backend is an original design. Screenshots show fictional transactions. Map data is from [OpenStreetMap contributors](apps/customer/map/Attribution.md).

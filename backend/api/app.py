@@ -92,6 +92,14 @@ class Market:
             order['silent']=bool(row['silent'])
             order['assigned']=bool(row['rider'])
             order['replacement']=(row['generation'] or 0)>1
+            if row['stage'] in ('placed','cooking','ready','en_route'):
+                from backend.tracking.roads import route
+                kitchen=[row['kx'],row['ky']]
+                drop=[row['dx'],row['dy']]
+                # Only fictional map coordinates. Live positions stay on /tracking.
+                order['plan']=dict(kitchen=kitchen,drop=drop,
+                    pickup=route(-800,-500,*kitchen,preview=True),
+                    delivery=route(*kitchen,*drop,preview=True))
         if row['stars']:order['feedback']=dict(stars=row['stars'],comment=row['comment'])
         order["next"]=self.next_action(order,rider)
         return order

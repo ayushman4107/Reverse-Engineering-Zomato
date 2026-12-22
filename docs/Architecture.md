@@ -4,6 +4,10 @@ The design is a modular Python service with three authenticated web origins. Two
 
 ## 1. System boundary
 
+![Tiffin Lane application and storage architecture](images/architecture.png)
+
+[Dispatch experiment and worked example](../benchmarks/Dispatch.md)
+
 ```mermaid
 flowchart LR
   C[Customer 8711] --> S[Role-bound HTTP handlers]

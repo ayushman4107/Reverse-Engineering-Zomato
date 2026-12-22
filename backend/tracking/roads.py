@@ -79,9 +79,9 @@ def tree(dx,dy):
                 heappush(queue,(dist[n],n))
     return end,dist,nxt,final
 
-def route(x,y,dx,dy):
+def route(x,y,dx,dy,*,preview=False):
     if abs(x)>1550 or abs(y)>1450 or abs(dx)>1550 or abs(dy)>1450:return None
-    if hypot(dx-x,dy-y)<150:return dict(path=[],metres=0,minutes=None,summary="Near drop-off")
+    if not preview and hypot(dx-x,dy-y)<150:return dict(path=[],metres=0,minutes=None,summary="Near drop-off")
     end,dist,nxt,final=tree(dx,dy)
     best=float('inf')
     path=None

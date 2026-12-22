@@ -27,6 +27,10 @@ Use this with the extracted Tiffin-Lane-Shared download. Each APK opens a separa
 | Rider records arrival and kitchen marks ready. | Confirm pickup becomes available once both steps have happened. |
 | Rider collects, checks the note and confirms delivery. | The customer can rate the meal. Check recent deliveries in the kitchen and rider history. |
 
+## Tracking at home
+
+After placing an order, open **Orders** in Customer and tap **Simulate delivery · 60 s**. This runs on the phone without GPS or a signed-in rider. Tap **Exit simulation** to return to the actual order. See the [tracking guide](../docs/Shared.md#delivery-map-and-estimated-arrival).
+
 ## Reconnecting and cleanup
 
 Use **Install Android.cmd** and **Open already installed app** after reconnecting USB. If install fails due to a different signing certificate, use the previous APK or explicitly uninstall that test app before replacing it. Uninstalling clears the app's local data. These local builds use a disposable signing key and cannot update a build made with a different key. The helper will not uninstall an app or replace another port mapping.
